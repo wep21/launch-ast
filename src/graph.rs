@@ -19,7 +19,7 @@ fn canonical(path: &Path) -> Result<PathBuf, String> {
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// Inspect inputs in breadth-first order. Follow only local Python includes
+/// Inspect inputs in breadth-first order. Follow only local Python and XML includes
 /// within the input directories or explicitly supplied package shares.
 /// Keep all edges, even when a document was already visited or there is a cycle.
 pub fn inspect_files(
@@ -95,15 +95,16 @@ pub fn inspect_files(
 }
 
 fn resolve_include(path: &Path, roots: &[PathBuf]) -> Result<PathBuf, String> {
-    if path.extension().is_none_or(|ext| ext != "py") {
-        return Err("only Python includes can be followed".into());
+    let supported = |p: &Path| crate::is_xml(p) || p.extension().is_some_and(|ext| ext == "py");
+    if !supported(path) {
+        return Err("only Python and XML includes can be followed".into());
     }
     let child = canonical(path)?;
     if !roots.iter().any(|root| child.starts_with(root)) {
         return Err("include outside input directories and package shares".into());
     }
-    if !child.is_file() || child.extension().is_none_or(|ext| ext != "py") {
-        return Err("include target is not a Python file".into());
+    if !child.is_file() || !supported(&child) {
+        return Err("include target is not a Python or XML file".into());
     }
     Ok(child)
 }

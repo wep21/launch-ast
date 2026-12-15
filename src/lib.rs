@@ -1,4 +1,4 @@
-//! Static inventory of a ROS 2 Python launch description.
+//! Static inventory of ROS 2 Python and XML launch descriptions.
 //!
 //! No Python interpreter, ROS installation or package imports are involved.
 //! Runtime-dependent values remain expressions. Unmodelled actions are visible
@@ -6,6 +6,7 @@
 
 mod analyze;
 mod graph;
+mod xml;
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -20,7 +21,18 @@ pub type Shares = BTreeMap<String, PathBuf>;
 /// Inspect one UTF-8 source in memory. The file path is used to resolve __file__
 /// and ThisLaunchFileDir(). No file is read by this function.
 pub fn inspect(source: &str, path: &Path, shares: &Shares) -> Result<Vec<Entry>, String> {
-    analyze::inspect(source, path, shares)
+    if is_xml(path) {
+        xml::inspect(source, path, shares)
+    } else {
+        analyze::inspect(source, path, shares)
+    }
+}
+
+fn is_xml(path: &Path) -> bool {
+    matches!(
+        path.extension().and_then(|e| e.to_str()),
+        Some("xml" | "launch")
+    )
 }
 
 /// A decoded string, or a source expression that cannot be resolved statically.
@@ -50,7 +62,8 @@ impl fmt::Display for Value {
     }
 }
 
-/// Locations are one-based. Conditions are outermost first and never evaluated.
+/// Source lines are one-based. Live objects without a location use zero.
+/// Conditions are outermost first and never evaluated.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Entry {
     pub line: usize,
@@ -67,7 +80,7 @@ pub enum Action {
         name: Value,
         default: Option<Value>,
         description: Option<Value>,
-        /// Original Python expression, if present.
+        /// Original Python expression or a serialized list of choices.
         choices: Option<String>,
     },
     Node {
@@ -83,7 +96,7 @@ pub enum Action {
     },
     Include {
         source: Value,
-        /// Original Python expression, including any .items() call.
+        /// Forwarded arguments, as source text or a symbolic representation.
         launch_arguments: Option<String>,
     },
     Unresolved {

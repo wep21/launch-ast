@@ -3,11 +3,12 @@ name = "launch-ast"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.98"
-description = "Static inspection of ROS 2 Python launch files with Ruff"
+description = "Inspect ROS 2 Python and XML launch descriptions"
 repository = "https://github.com/wep21/launch-ast"
 publish = false
 
 [dependencies]
+roxmltree = "0.21"
 ruff_python_ast = "=0.0.24"
 ruff_python_parser = "=0.0.24"
 ruff_text_size = "=0.0.24"

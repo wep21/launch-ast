@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+  <arg name="enabled" default="true">
+    <choice value="true"/>
+    <choice value="false"/>
+  </arg>
+  <group if="$(var enabled)">
+    <include file="$(dirname)/pair.launch.py">
+      <arg name="namespace" value="lab"/>
+    </include>
+  </group>
+</launch>

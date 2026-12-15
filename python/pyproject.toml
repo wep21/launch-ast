@@ -4,9 +4,13 @@ build-backend = "maturin"
 
 [project]
 name = "launch-ast"
-description = "Inspect ROS 2 launch files without executing them"
+description = "Inspect ROS 2 launch files and live launch descriptions"
 requires-python = ">=3.10"
 dynamic = ["version"]
 
+[project.entry-points."ros2launch.option"]
+launch_ast = "launch_ast.option:LaunchAstOption"
+
 [tool.maturin]
-module-name = "launch_ast"
+python-source = "bindings"
+module-name = "launch_ast._native"

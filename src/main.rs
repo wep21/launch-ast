@@ -8,11 +8,11 @@ use launch_ast::{Action, Entry, Shares, inspect_files};
 const HELP: &str = "\
 launch-ast [OPTIONS] FILE...
 
-Inspect ROS 2 Python launch files without running Python.
+Inspect ROS 2 Python and XML launch files without running Python.
 
   --show-args       Print argument declarations and warnings only
   --json            Emit a JSON array of documents
-  --follow          Follow local Python includes once per canonical path
+  --follow          Follow Python/XML includes once per canonical path
   --share PKG=DIR   Resolve an explicit package share (repeatable)
   --strict          Exit 2 when the inventory is incomplete
   -h, --help        Print this help
