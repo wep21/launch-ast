@@ -1,0 +1,15 @@
+[package]
+name = "launch-ast-python"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "launch_ast"
+crate-type = ["cdylib"]
+test = false
+
+[dependencies]
+core_ast = { package = "launch-ast", path = ".." }
+pyo3 = { version = "0.29", features = ["abi3-py310"] }
+pythonize = "0.29"
